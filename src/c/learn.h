@@ -47,7 +47,7 @@ typedef struct {
   float X[NSAMP][MAXO], A[NSAMP][MAXD], LP[NSAMP], R[NSAMP], D[NSAMP], VV[NSAMP + NENV], ADV[NSAMP], RET[NSAMP]; int idx[NSAMP];
   // 요즘 성적
   float ep, epDone, epStars, epFall, epDist, epRet, epLost, epTime, epTr, epCond, epSpeed; float kl, ent, total;
-  float clip, gamma, lam, entc; int epochs, mb; float target;
+  float clip, gamma, lam, entc; int epochs, mb, warm; float target; // warm: 이만큼은 평가하는 쪽만 다시 맞추고 몸 쓰는 쪽은 그대로 둠
 } Learner;
 
 static void new_street(Learner *L, int i) { if (L->custom) { __builtin_memcpy(&L->st[i], &L->mine, sizeof(Street)); return; } st_random(&L->st[i], rnd(&L->rng), L->mask, L->dmax, L->streetLen); }
@@ -71,6 +71,7 @@ static void collect(Learner *L) {
   if (!L->fresh) for (int i = 0; i < no; i++) { float m = mo[i] * n, va = so[i] * n - m * m, d = m - L->b.mean[i]; L->b.mean[i] += k * d; L->b.var[i] += k * (va + d * d * (1 - k) - L->b.var[i]); }
 }
 static void adam(Learner *L) {
+  if (L->warm > 0) for (int i = 0; i < NP_ACT; i++) L->g[i] = 0;
   float gn = 0; for (int i = 0; i < NPAR; i++) gn += L->g[i] * L->g[i]; gn = sq(gn); float s = gn > 0.6f ? 0.6f / gn : 1; if (!(gn < 1e6f)) { for (int i = 0; i < NPAR; i++) L->g[i] = 0; return; } L->step++; float c1 = 1 - ex(L->step * -0.105360516f), c2 = 1 - ex(L->step * -0.00100050033f), lr = L->lr / c1, i2 = 1 / c2;
   for (int i = 0; i < NPAR; i++) { float g = L->g[i] * s; L->m[i] += 0.1f * (g - L->m[i]); L->v[i] += 0.001f * (g * g - L->v[i]); L->b.w[i] -= lr * L->m[i] / (sq(L->v[i] * i2) + 1e-5f); L->g[i] = 0; }
   Lay a = lay_act(L->b.w); for (int k = 0; k < MAXD; k++) a.ls[k] = cl(a.ls[k], -2.6f, 0);
@@ -85,5 +86,5 @@ static void improve(Learner *L) {
         for (int k = 0; k < na; k++) { d[k] = co * z[k] * iv[k]; if (ab(y[k]) > 1.2f) d[k] += 0.02f * f * (y[k] - (y[k] > 0 ? 1.2f : -1.2f)); ga.ls[k] += co * (z[k] * z[k] - 1) - L->entc * f; }
         float v; fwd(&c, x, no, 1, Z.h1[e], Z.h2[e], &v); Z.dy[e][0] = cl(v - L->RET[s], -3, 3) * f; } bwd4(&a, &ga, &P, no, na); bwd4(&c, &gc, &Z, no, 1); }
       kls += kl * f; kn++; adam(L); } }
-  L->kl = kls / kn; if (L->kl > L->target * 2) L->lr = mx(L->lr / 1.4f, 1e-5f); else if (L->kl < L->target * 0.5f) L->lr = mn(L->lr * 1.25f, 1.5e-3f); float en = 0; for (int k = 0; k < na; k++) en += a.ls[k]; L->ent = en / na;
+  if (L->warm > 0) { L->warm--; if (!L->warm) L->step = 0; return; } L->kl = kls / kn; if (L->kl > L->target * 2) L->lr = mx(L->lr / 1.4f, 1e-5f); else if (L->kl < L->target * 0.5f) L->lr = mn(L->lr * 1.25f, 1.5e-3f); float en = 0; for (int k = 0; k < na; k++) en += a.ls[k]; L->ent = en / na;
 }

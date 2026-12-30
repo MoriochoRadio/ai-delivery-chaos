@@ -32,6 +32,6 @@ static const Seg *seg_at(const Street *S, float z) { for (int i = 0; i < S->ns; 
 // 훈련용 골목: 평지 사이사이에 조각을 무작위로. mask에 든 종류만
 static void st_random(Street *S, u32 seed, u32 mask, float dmax, float total) {
   st_begin(S, seed); u32 *r = &S->rng; int kinds[NSEG], n = 0, lift = 0; for (int i = 1; i < NSEG; i++) if (mask >> i & 1) kinds[n++] = i;
-  st_add(S, T_FLAT, 0, rr(r, 0.8f, 1.6f)); while (S->z < total && S->ns < MAXG - 2 && S->g.nq < MAXQ - 40) { if (n) { int k = kinds[rnd(r) % n]; float q = rf(r); if (q < 0.10f && mask >> T_UP & 1) k = T_UP; else if (q < 0.24f && mask >> T_LIFT & 1 && !lift) k = T_LIFT; else if (q < 0.40f && mask >> T_PLANK & 1) k = T_PLANK; /* 어려운 셋은 더 자주 */ if (k == T_LIFT && lift++) k = T_FLAT; float d = dmax * sq(rf(r)); st_add(S, k, d, rr(r, 1.0f, 3.0f)); } st_add(S, T_FLAT, 0, rr(r, 0.5f, 1.4f)); }
+  st_add(S, T_FLAT, 0, rr(r, 0.8f, 1.6f)); while (S->z < total && S->ns < MAXG - 2 && S->g.nq < MAXQ - 40) { if (n) { int k = kinds[rnd(r) % n]; float q = rf(r); if (q < 0.16f && mask >> T_UP & 1) k = T_UP; else if (q < 0.28f && mask >> T_LIFT & 1 && !lift) k = T_LIFT; else if (q < 0.40f && mask >> T_PLANK & 1) k = T_PLANK; /* 어려운 셋은 더 자주 */ if (k == T_LIFT && lift++) k = T_FLAT; float d = dmax * sq(rf(r)); st_add(S, k, d, rr(r, 1.0f, 3.0f)); } st_add(S, T_FLAT, 0, rr(r, 0.5f, 1.4f)); }
   st_end(S);
 }

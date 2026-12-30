@@ -28,7 +28,7 @@ E(st_spots) float *e_spots(void) { static float o[MAXF * 4]; for (int i = 0; i <
 E(st_nf) int e_nf(void) { return work.nf; }
 E(height) float e_height(float x, float z) { return height(&work.g, x, z, 0, 0); }
 // 배달
-E(rule) void e_rule(int i, float sp, float ca, float ma, float grace, float dog) { Rules *r = i < 0 ? &L.ru : &rules[i]; r->taste = (Taste){ sp, ca, ma }; r->grace = grace; r->help = 0.7f; r->tidy = 1; r->pace = 1; r->dog = dog; r->boxLo = 1; r->boxHi = 4; }
+E(rule) void e_rule(int i, float sp, float ca, float ma, float grace, float dog) { Rules *r = i < 0 ? &L.ru : &rules[i]; r->taste = (Taste){ sp, ca, ma }; r->grace = grace; r->help = 0.7f; r->tidy = 1; r->pace = 1; r->strict = 1; r->dog = dog; r->boxLo = 1; r->boxHi = 4; }
 E(spawn) void e_spawn(int i, int kind, u32 seed, float power, float mass) { init(); memcpy(&stage[i], &work, sizeof(Street)); rules[i].boxLo = rules[i].boxHi = mass; rules[i].mid = 0; rules[i].push = 0; rules[i].wind = 0; env_reset(&env[i], &body[kind], &stage[i], &rules[i], seed, power); }
 E(gear) void e_gear(int i, float grip, float strap, float wrap, int helmet) { Env *e = &env[i]; e->grip = grip; e->w.strapF *= strap; e->wrap = wrap; e->bruise = helmet ? 1 : 0.93f; for (int k = 0; k < e->w.g.nq; k++) { Quad *q = &e->w.g.q[k]; q->mu = mn(mx(q->mu, 1), q->mu * grip); } }
 E(shove) void e_shove(int i, float x, float z) { World *w = &env[i].w; for (int k = 0; k < w->o->nb; k++) w->b[k].v = add(w->b[k].v, v3(x, 0, z)); }
@@ -41,6 +41,6 @@ E(look) float *e_look(int i) { Env *e = &env[i]; World *w = &e->w; float *p = sn
 E(dogp) float *dogp(int i, int n) { ndogs = n; return DOGW[i]; } E(dogn) int dogn(void) { return DOGN; } E(dogpick) void dogpick(int i, int k) { env[i].dogW = k < 0 ? 0 : DOGW[k]; }
 // 훈련
 E(t_brain) float *t_brain(void) { return (float *)&L.b; }
-E(t_init) void t_init(int kind, u32 seed, u32 mask, float d, float len, int custom, float push) { init(); L.mask = mask; L.dmax = d; L.streetLen = len; L.custom = custom; if (custom) memcpy(&L.mine, &work, sizeof(Street)); L.ru.mid = 1; L.ru.push = push; for (int i = 0; i < NPAR; i++) L.g[i] = L.m[i] = L.v[i] = 0; learner_init(&L, &body[kind], seed); }
+E(t_init) void t_init(int kind, u32 seed, u32 mask, float d, float len, int custom, float push, int warm, float strict) { init(); L.mask = mask; L.dmax = d; L.streetLen = len; L.custom = custom; if (custom) memcpy(&L.mine, &work, sizeof(Street)); L.ru.mid = 1; L.ru.push = push; for (int i = 0; i < NPAR; i++) L.g[i] = L.m[i] = L.v[i] = 0; L.total = L.ep = L.epDone = L.epStars = L.epFall = L.epDist = L.epRet = L.epLost = L.epTime = L.epTr = L.epCond = L.epSpeed = 0; learner_init(&L, &body[kind], seed); L.warm = warm; L.ru.strict = strict; }
 E(t_new) void t_new(u32 seed) { brain_init(&L.b, seed, 0.5f); }
 E(t_iter) float *t_iter(float lr) { static float o[14]; if (lr > 0) L.lr = lr; collect(&L); improve(&L); float z[] = { L.epDone, L.epStars, L.epFall, L.epLost, L.epDist, L.epRet, L.epTime, L.epTr, L.epCond, L.epSpeed, L.kl, L.ent, L.lr, L.total }; for (int i = 0; i < 14; i++) o[i] = z[i]; return o; }

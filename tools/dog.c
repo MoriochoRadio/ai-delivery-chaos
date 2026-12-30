@@ -10,7 +10,7 @@
 static Body body[4]; static Brain *br[4]; static float pop[POP][DOGN], fit[POP]; static int gen, GAMES = 12; static __thread Env *E; static __thread Street *ST;
 static float play(const float *g, u32 seed, int k, float *lost) {
   if (!E) { E = calloc(1, sizeof(Env)); ST = calloc(1, sizeof(Street)); } u32 r = seed * 7919 + 3; st_begin(ST, seed); st_add(ST, T_FLAT, 0, 2); st_add(ST, T_DOG, 0.5f, 5); if (rf(&r) < 0.5f) st_add(ST, T_ICE, 0.3f, 1.5f); st_add(ST, T_FLAT, 0, 2); st_end(ST);
-  Rules ru = { 2, 1, 1, 1.4f, { .34f, .33f, .33f }, 2, 2, 0, 0, 1, 0 }; env_reset(E, &body[k], ST, &ru, seed * 31 + 5, 1); E->dogW = g; float a[MAXD]; while (!E->over && E->t < 13) { act_mean(br[k], E->obs, E->nobs, body[k].nd, a); env_step(E, a); }
+  Rules ru = { 2, 1, 1, 1, 1, { .34f, .33f, .33f }, 2, 2, 0, 0, 1, 0 }; env_reset(E, &body[k], ST, &ru, seed * 31 + 5, 1); E->dogW = g; float a[MAXD]; while (!E->over && E->t < 13) { act_mean(br[k], E->obs, E->nobs, body[k].nd, a); env_step(E, a); }
   *lost = !E->w.tied; return (E->w.tied ? 0 : 1.5f) + 1.0f * (1 - E->cond) + 0.25f * mn(E->bites, 4) + 0.12f * mn(E->t, 13) * (E->over != END_DONE) + (E->w.tied ? 0 : 0.2f * mx(0, E->st->g.len - E->w.b[E->w.box].p.z)) + 0.4f * (E->falls > 0);
 }
 static void *job(void *p) { for (long i = (long)p; i < POP; i += TH) { float s = 0, l; for (int k = 0; k < GAMES; k++) s += play(pop[i], gen * 1000 + k, k % 4, &l); fit[i] = s / GAMES; } return 0; }
