@@ -1,0 +1,11 @@
+{
+  "name": "ai-delivery-chaos",
+  "private": true,
+  "description": "다리 달린 배달 로봇이 골목을 누비며 배우는 웹 게임",
+  "scripts": {
+    "start": "npx http-server -p 8080 -c-1",
+    "test": "node --test tests/sim.test.cjs tests/house.test.cjs",
+    "test:page": "xvfb-run -a node --test tests/page.test.cjs"
+  },
+  "devDependencies": { "@napi-rs/canvas": "*", "gl": "*", "jsdom": "*" }
+}
