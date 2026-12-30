@@ -28,9 +28,9 @@ DC_PART(function (root) {
       tick: i => x.tick(i),
       look(i) { const s = F(x.look(i), 150), n = s[90]; return { raw: s, nb: n, box: n * 7, dog: (n + 1) * 7, tied: s[91] > 0, cond: s[92], t: s[93], par: s[94], falls: s[95], recovers: s[96], tramples: s[97], over: s[98], stars: s[99], part: [s[100], s[101], s[102]], dogOn: s[103] > 0, bite: s[104], liftY: s[105], hitBox: s[106], hitBody: s[107], down: s[108] > 0, z: s[109], len: s[110], boxH: [s[111], s[112], s[113]], boxM: s[114], stepped: s[115], wet: s[116], wind: s[117], energy: s[118], foot: [s[120], s[121], s[122], s[123]], mat: [s[124], s[125], s[126], s[127]], slip: [s[128], s[129], s[130], s[131]], impact: s[135], bites: s[136] }; },
       // 훈련
-      train(o) { const t = o.taste || [0.34, 0.33, 0.33]; x.rule(-1, t[0], t[1], t[2], o.grace || 0, o.dog ? 1 : 0); if (o.brain) { const b = F(x.t_brain(), BL); b.fill(0); b.set(o.brain); } else x.t_new(o.seed || 1); if (o.segs) m.street(o.segs, o.streetSeed || 1); x.t_init(o.kind, o.seed >>> 0 || 1, o.mask || 0, o.d || 0, o.len || 9, o.segs ? 1 : 0, o.push || 0, o.warm || 0, o.strict === undefined ? 1 : o.strict); },
+      train(o) { const t = o.taste || [0.34, 0.33, 0.33]; x.rule(-1, t[0], t[1], t[2], o.grace || 0, o.dog ? 1 : 0); if (o.brain) { const b = F(x.t_brain(), BL); b.fill(0); b.set(o.brain); } else x.t_new(o.seed || 1); if (o.segs) m.street(o.segs, o.streetSeed || 1); x.t_init(o.kind, o.seed >>> 0 || 1, o.mask || 0, o.d || 0, o.len || 9, o.segs ? 1 : 0, o.push || 0, o.warm || 0, o.strict === undefined ? 1 : o.strict, o.all || 0, o.keep || 0); x.t_calm(o.target || 0.015, o.avg || 0, o.flop === undefined ? 0.6 : o.flop); },
       iter(lr) { const s = F(x.t_iter(lr || 0), 14); return { done: s[0], stars: s[1], fall: s[2], lost: s[3], dist: s[4], ret: s[5], time: s[6], tr: s[7], cond: s[8], speed: s[9], kl: s[10], std: s[11], lr: s[12], total: s[13] }; },
-      trained() { return new Float32Array(F(x.t_brain(), BL)); }
+      trained() { return new Float32Array(F(x.t_avg(), BL)); }
     }; return m;
   };
 });

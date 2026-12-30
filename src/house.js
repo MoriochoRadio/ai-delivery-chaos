@@ -22,7 +22,7 @@ DC_PART(function (root) {
   // 하루치 배달 세 건
   DC.makeJobs = function (day, seed) {
     const r = DC.rand(seed), left = DC.GUESTS.slice(), jobs = []; if (day < 3) left.splice(left.findIndex(g => g.id === 'lift'), 1); if (day < 2) left.splice(left.findIndex(g => g.id === 'dog'), 1);
-    while (jobs.length < 3) { const g = left.splice(r() * left.length | 0, 1)[0], c = g.fragile ? { name: '유약 바른 항아리', mass: 3, soft: 1.8 } : r.pick(DC.CARGO), d = Math.min(0.9, 0.12 + 0.03 * day + r() * 0.15); jobs.push({ guest: g.id, cargo: c, segs: DC.wayOf(g, d, r), seed: r() * 1e9 | 0, d, robot: -1, done: null }); }
+    while (jobs.length < 3) { const g = left.splice(r() * left.length | 0, 1)[0], c = g.fragile ? { name: '유약 바른 항아리', mass: 3, soft: 1.8 } : r.pick(DC.CARGO), d = Math.min(0.9, 0.12 + 0.02 * day + r() * 0.15); jobs.push({ guest: g.id, cargo: c, segs: DC.wayOf(g, d, r), seed: r() * 1e9 | 0, d, robot: -1, done: null }); }
     return jobs;
   };
   DC.wayOf = (g, d, r) => { const s = [[0, 0, 1.4]]; g.way.forEach(w => { s.push([w[0], +Math.min(1, d * (0.85 + r() * 0.3)).toFixed(3), +(w[1] * (0.85 + r() * 0.3)).toFixed(2)]); s.push([0, 0, +(0.6 + r() * 0.6).toFixed(2)]); }); return s; };
@@ -68,7 +68,7 @@ DC_PART(function (root) {
   DC.review = (r, seed) => { const a = RV.filter(q => q[0](r)), o = [a[0][1](r)], b = a.slice(1, a.length - 1).filter(q => q !== a[0]); if (b.length && r.ok && r.stars < 5) o.push(b[(seed >>> 0) % Math.min(2, b.length)][1](r)); return o.join(' '); };
   DC.pay = (r, d) => ({ fare: r.ok ? Math.round(r.stars * 8 * (1 + d)) : 0, show: Math.min(60, Math.round(r.laugh * 0.6)) });
   // 별이 낮을수록 밤에 오래 연습
-  DC.nightSteps = stars => Math.round((6 - stars) * 160) * 1000;
+  DC.nightSteps = stars => Math.round((6 - stars) * 240) * 1000;
   // ---------- 저장 ----------
   DC.fresh = seed => ({ v: 1, seed: seed || (Date.now() % 1e9 | 0), day: 1, coins: 100, robots: DC.KIND.map((n, k) => ({ kind: k, name: n, brain: null, days: 0, steps: 0, gear: {}, stars: [], likes: [0, 0, 0], past: [] })), jobs: null, wall: [], hist: [], dog: 0, opt: { ghost: false } });
   DC.load = () => { try { const t = root.localStorage.getItem(KEY); const s = t && JSON.parse(t); return s && s.v === 1 ? s : null; } catch (e) { return null; } };

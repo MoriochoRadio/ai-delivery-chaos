@@ -43,14 +43,14 @@ static void act_mean(Brain *b, const float *obs, int no, int na, float *y) { flo
 
 typedef struct {
   Brain b; float g[NPAR], m[NPAR], v[NPAR]; float step, lr;
-  const Body *o; int no, na; Env env[NENV]; Street st[NENV]; Rules ru; u32 rng, mask; float dmax, streetLen; int fresh; int custom; Street mine; // custom: 정해진 골목만
+  const Body *o; int no, na; Env env[NENV]; Street st[NENV]; Rules ru; u32 rng, mask; float dmax, streetLen; int fresh; int custom; u32 all; int nall; /* 뒤쪽 nall 판은 all 골목에서: 배운 걸 까먹지 않게 */ Street mine; // custom: 정해진 골목만
   float X[NSAMP][MAXO], A[NSAMP][MAXD], LP[NSAMP], R[NSAMP], D[NSAMP], VV[NSAMP + NENV], ADV[NSAMP], RET[NSAMP]; int idx[NSAMP];
   // 요즘 성적
   float ep, epDone, epStars, epFall, epDist, epRet, epLost, epTime, epTr, epCond, epSpeed; float kl, ent, total;
   float clip, gamma, lam, entc; int epochs, mb, warm; float target; // warm: 이만큼은 평가하는 쪽만 다시 맞추고 몸 쓰는 쪽은 그대로 둠
 } Learner;
 
-static void new_street(Learner *L, int i) { if (L->custom) { __builtin_memcpy(&L->st[i], &L->mine, sizeof(Street)); return; } st_random(&L->st[i], rnd(&L->rng), L->mask, L->dmax, L->streetLen); }
+static void new_street(Learner *L, int i) { if (L->custom) { __builtin_memcpy(&L->st[i], &L->mine, sizeof(Street)); return; } st_random(&L->st[i], rnd(&L->rng), i >= NENV - L->nall ? L->all : L->mask, L->dmax, L->streetLen); }
 static void learner_init(Learner *L, const Body *o, u32 seed) {
   L->o = o; L->na = o->nd; L->rng = seed * 92821 + 7; L->lr = 3e-4f; L->clip = 0.2f; L->gamma = 0.985f; L->lam = 0.95f; L->entc = 0.002f; L->epochs = 4; L->mb = 576; L->target = 0.012f; L->step = 0;
   for (int i = 0; i < NENV; i++) { new_street(L, i); env_reset(&L->env[i], o, &L->st[i], &L->ru, rnd(&L->rng), 1); L->env[i].t = 0; } L->no = L->env[0].nobs;

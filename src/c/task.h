@@ -12,7 +12,7 @@ typedef struct {
   float pace;       // 이 빠르기까지만 점수
   Taste taste;
   float boxLo, boxHi, wind, push; int dog, mid;
-} Rules;
+ float flop; /* 배달을 못 한 판에서 남은 별 값의 몇 할을 깎을지 */ } Rules;
 enum { END_NO, END_DONE, END_FALL, END_LOST, END_TIME, END_OUT };
 typedef struct {
   World w; const Street *st; const Rules *ru; u32 rng; int alive;
@@ -102,6 +102,8 @@ static float env_step(Env *e, const float *a) {
   if (!waiting && v < 0.1f) r -= ru->help * 0.3f * h; // 겁먹고 서 있지 않기
   if (pit) r -= ru->help * 3 * mx(v, 0) * h; else if (waiting && ab(v) < 0.25f) r += ru->help * 0.5f * h; // 승강기가 올라가 있는데 구멍으로 걸어 들어가지 말고 앞에서 기다리기
   { float px, pw; path_at(e->st, T->p.z + 0.3f, &px, &pw); if (pw < 1.3f) r -= ru->help * 0.8f * h * mx(0, ab(T->p.x - px) - mx(0.05f, pw - 0.24f)); } r -= 0.10f * ru->help * h * (1 - mx(0, T->R.b.y)) * 4; r -= ru->tidy * h * (en * 0.0012f + rate * 0.35f + 0.02f * dot(T->w, T->w)); r -= ru->help * 0.3f * h * (sy * sy + (cy < 0 ? 1 : 0));
+  // 화단을 아끼는 손님일수록 앞에 있는 화단에서 미리 비켜서기
+  for (int q = 0; q < e->st->nf; q++) { const Spot *f = &e->st->f[q]; float dz = f->z - T->p.z; if (f->kind || dz < -0.1f || dz > 1.4f) continue; r -= ru->help * 4 * ta->manner * mx(v, 0) * h * mx(0, f->r + 0.26f - ab(f->x - T->p.x)); }
   // 발을 끌지 말고 들기: 발이 떠 있던 시간에 상, 턱에 발을 차면 벌 (바퀴는 빼고)
   for (int i = o->kind == K_WHEEL; i < o->nf; i++) { if (w->foot[i] > 0) { if (v > 0.15f) r += ru->help * 0.5f * mx(0, mn(e->airT[i], 0.45f) - 0.12f); e->airT[i] = 0; } else e->airT[i] += h; r -= ru->help * 0.008f * mn(w->stub[i], 3); }
   // 넘어짐
@@ -112,7 +114,7 @@ static float env_step(Env *e, const float *a) {
   if ((w->tied && T->p.z > gl) || (!w->tied && X->p.z > gl - 0.4f && dot(X->v, X->v) < 0.05f && ab(X->p.y - e->st->g.goalY) < 0.6f)) { e->over = END_DONE; }
   else if (e->isdown && e->down > ru->grace) { e->over = END_FALL; } else if (e->lost > 2.5f + (ru->grace > 1 ? 1.5f : 0)) { e->over = END_LOST; }
   else if (e->t > 3 * e->par) e->over = END_TIME;
-  if (e->over) { e->sSpeed = cl(1.4f - 0.8f * e->t / e->par, 0, 1); e->sCare = e->cond; e->sManner = cl(1 - 0.34f * e->tramples, 0, 1); int ok = e->over == END_DONE; e->stars = ok ? 1 + 4 * (ta->speed * e->sSpeed + ta->care * e->sCare + ta->manner * e->sManner) : 1; if (!w->tied) e->stars = mx(1, e->stars - 1); r += ok ? 1.5f : e->over == END_TIME ? 0 : -1.0f; if (!ok) r -= 0.6f * K * mx(0, 1 - e->paid); /* 배달을 못 하면 별 하나짜리: 남은 별 값의 60%를 한꺼번에 */ }
+  if (e->over) { e->sSpeed = cl(1.4f - 0.8f * e->t / e->par, 0, 1); e->sCare = e->cond; e->sManner = cl(1 - 0.34f * e->tramples, 0, 1); int ok = e->over == END_DONE; e->stars = ok ? 1 + 4 * (ta->speed * e->sSpeed + ta->care * e->sCare + ta->manner * e->sManner) : 1; if (!w->tied) e->stars = mx(1, e->stars - 1); r += ok ? 1.5f : e->over == END_TIME ? 0 : -1.0f; if (!ok) r -= ru->flop * K * mx(0, 1 - e->paid); /* 배달을 못 하면 별 하나짜리: 남은 별 값의 60%를 한꺼번에 */ }
   if (!(dot(T->p, T->p) < 1e6f)) { e->over = END_OUT; r = -1; }
   e->rew += r; observe(e); return r;
 }
