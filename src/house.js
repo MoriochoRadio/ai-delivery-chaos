@@ -68,7 +68,7 @@ DC_PART(function (root) {
   DC.review = (r, seed) => { const a = RV.filter(q => q[0](r)), o = [a[0][1](r)], b = a.slice(1, a.length - 1).filter(q => q !== a[0]); if (b.length && r.ok && r.stars < 5) o.push(b[(seed >>> 0) % Math.min(2, b.length)][1](r)); return o.join(' '); };
   DC.pay = (r, d) => ({ fare: r.ok ? Math.round(r.stars * 8 * (1 + d)) : 0, show: Math.min(60, Math.round(r.laugh * 0.6)) });
   // 별이 낮을수록 밤에 오래 연습
-  DC.nightSteps = stars => Math.round((6 - stars) * 130) * 1000;
+  DC.nightSteps = stars => Math.round((6 - stars) * 160) * 1000;
   // ---------- 저장 ----------
   DC.fresh = seed => ({ v: 1, seed: seed || (Date.now() % 1e9 | 0), day: 1, coins: 100, robots: DC.KIND.map((n, k) => ({ kind: k, name: n, brain: null, days: 0, steps: 0, gear: {}, stars: [], likes: [0, 0, 0], past: [] })), jobs: null, wall: [], hist: [], dog: 0, opt: { ghost: false } });
   DC.load = () => { try { const t = root.localStorage.getItem(KEY); const s = t && JSON.parse(t); return s && s.v === 1 ? s : null; } catch (e) { return null; } };
@@ -78,5 +78,7 @@ DC_PART(function (root) {
   DC.maskOf = segs => segs.reduce((a, s) => s[0] ? a | 1 << s[0] : a, 0);
   // 같은 시험길 n개를 화면 없이 돌려 배달 성공률을 잼
   DC.exam = function (m, i, kind, brain, segsList, o) { let ok = 0, st = 0, fall = 0; segsList.forEach((g, k) => { m.street(g, 7000 + k); m.spawn(i, Object.assign({ kind, brain: k ? undefined : brain, seed: 9000 + k, mass: 2.5, grace: 2, dog: true }, o)); let e = 0; while (!(e = m.tick(i))); const s = m.look(i); ok += e === 1; st += s.stars; fall += s.falls; }); const n = segsList.length; return { ok: ok / n, stars: st / n, falls: fall / n }; };
+  // 벌써 잘 다니는 길이면 배울 게 보이도록 더 어려운 시험길을 고름 (8판으로 미리 재 봄)
+  DC.hardWays = function (m, i, kind, brain, segs, n, seed, o) { let L = 1, out; for (const k of [1, 1.5, 2.2, 3.2]) { L = k; const g = k === 1 ? segs : segs.map(s => [s[0], s[0] ? Math.min(0.95, Math.max(0.15, s[1]) * k) : 0, s[2]]); out = DC.examWays(g, n, seed); if (k === 3.2 || DC.exam(m, i, kind, brain, out.slice(0, 8), o).ok < 0.8) return { ways: out, hard: L, segs: g }; } };
   DC.examWays = (segs, n, seed) => { const r = DC.rand(seed), o = []; for (let i = 0; i < n; i++) o.push(segs.map(s => [s[0], s[0] ? Math.min(1, s[1] * (0.8 + r() * 0.4)) : 0, s[2]])); return o; };
 });
