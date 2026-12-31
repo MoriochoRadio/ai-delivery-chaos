@@ -3,7 +3,7 @@
   'use strict';
   const DC = root.DC, SK = [['#8c2f1f', '#e9b44c', '#6d2417'], ['#f3f5f7', '#2c7be5', '#ffb22e'], ['#2f9e6b', '#f4f1e6', '#d9dee6'], ['#e23b34', '#ffffff', '#d9b26a']], MC = ['#8d9198', '#b9b4aa', '#cfeaf5', '#c98d4e', '#4e86a8', '#f2b632', '#9a9ea4', '#f6d64a', '#4a6f86'];
   DC.makeFlat = function (cv) {
-    const g = cv.getContext('2d'); let W = 1, H = 1, st = null, o = {}, act = [], shapes = [], rain = 0, night = 0, cz = 1, cy = 0.8, sc = 120, t = 0; const X = z => W * 0.42 + (z - cz) * sc, Y = y => H * 0.62 - (y - cy) * sc;
+    const g = cv.getContext('2d'); let W = 1, H = 1, st = null, o = {}, act = [], shapes = [], rain = 0, night = 0, cz = 1, cy = 0.8, sc = 120, t = 0; const X = z => W * 0.42 + (z - cz) * sc, Y = y => H * (W < 700 ? 0.46 : 0.62) - (y - cy) * sc;
     const topAt = z => { let y = 0; for (const q of st.quads) if (!q.lift && q.mat !== 3 && q.z1 > q.z0 && z >= q.z0 && z <= q.z1) y = q.y0 + (z - q.z0) / (q.z1 - q.z0) * (q.y1 - q.y0); return y; };
     const V = { three: false, look: { yaw: 0, pitch: 0, dist: 5.2 }, size(w, h) { const d = Math.min(2, root.devicePixelRatio || 1); W = w; H = h; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); }, setTown(s, p) { st = s; o = p || {}; cz = 1; cy = 0.8; V.town = { top: topAt, addPeel(f) { st.spots.push({ x: f.x, z: f.z, r: f.r || 0.16, kind: 1 }); } }; }, setActors(l, s) { act = l; shapes = s; }, setRain(v) { rain = v; }, setNight(v) { night = v; }, shake() {}, burst() {}, greet() {}, project: (x, y, z) => [X(z), Y(y), true],
       draw(looks, dt, focus) {
